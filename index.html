@@ -164,6 +164,39 @@
   .notice { font-size: 13px; color: var(--text3); text-align: center; padding: 12px; }
   .section-header h2 { color: #f7f3ee; }
   p[style*="color:var(--text3)"] { color: rgba(247,243,238,0.6) !important; }
+
+  /* Conversazione */
+  .convo-brief { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; font-size: 14px; line-height: 1.5; color: var(--text2); }
+  .convo-brief h3 { font-size: 17px; color: var(--text); margin-bottom: 6px; }
+  .convo-brief strong { color: var(--text); }
+  .convo-theme { width: 100%; background: var(--surface2); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 15px; color: var(--text); font-family: inherit; margin: 14px 0 12px; }
+  .convo-theme:focus { outline: none; border-color: var(--accent); }
+  .chat { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .bubble { border-radius: var(--radius); padding: 12px 14px; font-size: 15px; line-height: 1.5; max-width: 90%; animation: vabIn 0.25s ease; }
+  .bubble-me { align-self: flex-end; background: var(--surface); color: var(--text); border-bottom-right-radius: 4px; }
+  .bubble-them { align-self: flex-start; background: var(--surface2); color: var(--text); border-left: 3px solid var(--accent); border-bottom-left-radius: 4px; }
+  .bubble-who { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); margin-bottom: 6px; font-weight: 600; }
+  .bubble del { color: #c0553a; text-decoration: line-through; }
+  .bubble ins { color: var(--green); text-decoration: none; font-weight: 600; }
+  .bubble .perfetto { color: var(--green); font-size: 12px; font-weight: 600; margin-top: 6px; }
+  .corr-list { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text2); display: flex; flex-direction: column; gap: 4px; }
+  .audio-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .audio-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; font-size: 13px; color: var(--text); cursor: pointer; font-family: inherit; }
+  .audio-btn:active { transform: scale(0.96); }
+  .them-text { margin-top: 10px; font-size: 15px; color: var(--text); display: none; }
+  .them-text.shown { display: block; }
+  .convo-live { background: rgba(247,243,238,0.92); border: 1.5px dashed var(--accent); border-radius: var(--radius); padding: 14px; font-size: 16px; color: var(--text); min-height: 52px; margin-bottom: 12px; display: none; }
+  .convo-live.on { display: block; }
+  .convo-live .interim { color: var(--text3); }
+  .convo-note { text-align: center; font-size: 13px; color: rgba(247,243,238,0.85); margin: 6px 0 12px; }
+  .convo-sum { background: var(--surface); border-radius: var(--radius); padding: 18px; font-size: 14px; line-height: 1.55; color: var(--text2); margin-bottom: 12px; }
+  .convo-sum h3 { font-size: 15px; color: var(--text); margin: 14px 0 6px; }
+  .convo-sum h3:first-child { margin-top: 0; }
+  .vocab-pick { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .vocab-pick:last-child { border-bottom: none; }
+  .vocab-pick input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+  .vocab-pick .vp-it { color: var(--text); font-weight: 600; }
+  .vocab-pick .vp-ex { font-size: 12px; color: var(--text3); font-style: italic; }
 </style>
 </head>
 <body>
@@ -261,6 +294,12 @@
       <p>Complete sentences with the right verb form</p>
       <div class="mode-accuracy" id="acc-verb-gap">—</div>
     </div>
+    <div class="mode-card accent-teal full" onclick="openConvo()">
+      <span class="icon">🗣️</span>
+      <h3>Conversazione</h3>
+      <p>Role-play a situation out loud — you speak, it answers by voice only</p>
+      <div class="mode-accuracy" id="acc-convo">—</div>
+    </div>
   </div>
 </div>
 
@@ -301,6 +340,38 @@
       <button class="btn btn-ghost" id="btn-next" onclick="nextQuestion()" style="display:none">Next question →</button>
     </div>
   </div>
+</div>
+
+<!-- CONVERSAZIONE -->
+<div class="screen" id="screen-convo">
+  <div class="quiz-header">
+    <button onclick="showScreen('home')">✕</button>
+    <h2 style="color:#f7f3ee">Conversazione</h2>
+    <button id="convo-end" onclick="endConvo()" style="display:none;font-size:13px;font-weight:600;background:var(--surface);color:var(--text);border-radius:999px;padding:6px 14px">Termina</button>
+  </div>
+
+  <div id="convo-setup">
+    <div class="prompt-card" style="text-align:left">
+      <div class="prompt-label">Pratica di conversazione</div>
+      <p style="font-size:14px;line-height:1.55;color:var(--text2)">You'll get a situation and a role. Sometimes you speak first, sometimes they do. Your words are transcribed and corrected. Their replies are <strong>audio only</strong>, so you practise listening.</p>
+      <input class="convo-theme" id="convo-theme" placeholder="Theme (optional) — e.g. work, renting a flat, at the doctor">
+      <button class="btn btn-primary" style="width:100%" onclick="startConvo()">Nuova situazione →</button>
+    </div>
+  </div>
+
+  <div id="convo-main" style="display:none">
+    <div class="convo-brief" id="convo-brief"></div>
+    <div class="chat" id="convo-chat"></div>
+    <div class="convo-note" id="convo-note"></div>
+    <div class="convo-live" id="convo-live"></div>
+    <div class="btn-row" id="convo-controls">
+      <button class="btn btn-speak" id="convo-mic" onclick="convoToggleMic()">🎤 Parla</button>
+      <button class="btn btn-primary" id="convo-send" onclick="convoSend()" style="display:none">Invia ➜</button>
+      <button class="btn btn-ghost" id="convo-retry" onclick="convoRetry()" style="display:none;flex:0.6">🔁 Riprova</button>
+    </div>
+  </div>
+
+  <div id="convo-summary" style="display:none"></div>
 </div>
 
 <!-- VOCAB -->
@@ -369,7 +440,7 @@
     <div class="form-field"><label>Category</label>
       <select id="fi-cat">
         <option>General</option><option>Travel</option><option>Food & drink</option><option>Emotions</option>
-        <option>Work</option><option>Family</option><option>Nature</option><option>Culture</option><option>Body</option>
+        <option>Work</option><option>Family</option><option>Nature</option><option>Culture</option><option>Body</option><option>Conversazione</option>
       </select>
     </div>
     <div class="form-field"><label>Example sentence (optional)</label><textarea id="fi-ex" rows="2" placeholder="Una frase d'esempio…"></textarea></div>
@@ -388,7 +459,7 @@
     <div class="form-field"><label>Category</label>
       <select id="ev-cat">
         <option>General</option><option>Travel</option><option>Food & drink</option><option>Emotions</option>
-        <option>Work</option><option>Family</option><option>Nature</option><option>Culture</option><option>Body</option>
+        <option>Work</option><option>Family</option><option>Nature</option><option>Culture</option><option>Body</option><option>Conversazione</option>
       </select>
     </div>
     <div class="form-field"><label>Example sentence (optional)</label><textarea id="ev-ex" rows="2"></textarea></div>
@@ -625,6 +696,12 @@ async function syncFromSheets() {
       return;
     }
 
+    // Words added in the app (Date.now ids) that the sheet doesn't have yet — keep them
+    let localOnly = [], localOnlyVerbs = [];
+    try {
+      localOnly = JSON.parse(localStorage.getItem('italiano-vocab') || '[]').filter(v => v.unsynced);
+      localOnlyVerbs = JSON.parse(localStorage.getItem('italiano-verbs') || '[]').filter(v => v.unsynced);
+    } catch(e) {}
     vocab = []; verbs = [];
     rows.slice(1).forEach((row, idx) => {
       if (!row[iIt] || !row[iEn]) return;
@@ -637,8 +714,13 @@ async function syncFromSheets() {
       }
     });
 
+    const sheetWords = new Set(vocab.map(v => (v.it || '').toLowerCase().trim()));
+    localOnly.forEach(v => { if (!sheetWords.has((v.it || '').toLowerCase().trim())) vocab.push(v); });
+    const sheetVerbs = new Set(verbs.map(v => (v.it || '').toLowerCase().trim()));
+    localOnlyVerbs.forEach(v => { if (!sheetVerbs.has((v.it || '').toLowerCase().trim())) verbs.push(v); });
     saveLocal();
     setSyncStatus('ok', `Synced — ${vocab.length} words, ${verbs.length} verbs`);
+    retryUnsynced();
     if (syncResult) { syncResult.style.color = 'var(--green)'; syncResult.textContent = `Last synced: ${new Date().toLocaleTimeString()}`; }
     updateStats();
     if (document.getElementById('screen-vocab').classList.contains('active')) renderVocab();
@@ -650,16 +732,51 @@ async function syncFromSheets() {
   }
 }
 
-async function appendToSheet(row) {
-  const apiKey = getKey('gsheets');
-  const sheetId = getKey('sheetid') || SHEET_ID_DEFAULT;
-  if (!apiKey) return;
+// Sheet writes go through the Cloudflare Worker (signed in as a Google service account).
+// Reads still use the API key above.
+const WORKER_URL = 'https://ciao-bella.pkt5yzdpz5.workers.dev';
+
+async function sheetCall(action, payload) {
   try {
-    await fetch(
-      `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/Sheet1:append?valueInputOption=RAW&key=${apiKey}`,
-      { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ values: [row] }) }
-    );
-  } catch(e) { console.warn('Sheet append failed', e); }
+    const res = await fetch(`${WORKER_URL}/sheets/${action}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.error) { console.warn('Sheet ' + action + ' failed:', data.error || res.status); return false; }
+    return true;
+  } catch(e) { console.warn('Sheet ' + action + ' failed:', e); return false; }
+}
+
+function sheetRowFor(entry, isVerb) {
+  return isVerb ? [entry.it, entry.en, '', '', entry.type || 'irregular']
+                : [entry.it, entry.en, entry.cat || 'General', entry.ex || '', 'vocab'];
+}
+
+function sheetWarn(what) {
+  setSyncStatus('err', `${what} on this phone only — couldn't reach the Sheet. It will retry next time the app opens.`);
+}
+
+async function appendToSheet(row) { return sheetCall('append', { row }); }
+
+// Adds a word or verb locally, then to the Sheet; if the Sheet is unreachable it is kept and retried later
+async function addEntry(entry, isVerb) {
+  (isVerb ? verbs : vocab).push(entry);
+  saveLocal(); updateStats();
+  const ok = await sheetCall('append', { row: sheetRowFor(entry, isVerb) });
+  if (!ok) { entry.unsynced = true; saveLocal(); sheetWarn('Saved'); }
+  return ok;
+}
+
+async function retryUnsynced() {
+  const pending = [...vocab.filter(v => v.unsynced).map(v => [v, false]), ...verbs.filter(v => v.unsynced).map(v => [v, true])];
+  if (!pending.length) return;
+  let left = 0;
+  for (const [entry, isVerb] of pending) {
+    if (await sheetCall('append', { row: sheetRowFor(entry, isVerb) })) delete entry.unsynced;
+    else left++;
+  }
+  saveLocal();
+  if (left) setSyncStatus('err', `${left} item${left === 1 ? '' : 's'} saved on this phone only — couldn't reach the Sheet`);
 }
 
 async function deleteFromSheet(italian) {
@@ -696,7 +813,9 @@ function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('screen-' + id).classList.add('active');
-  document.getElementById('nav-' + id).classList.add('active');
+  const navBtn = document.getElementById('nav-' + id);
+  if (navBtn) navBtn.classList.add('active');
+  if (id !== 'convo' && typeof convoStopAll === 'function') convoStopAll();
   if (id === 'vocab') renderVocab();
   if (id === 'verbs') { renderVerbs(); renderTenses(); }
   if (id === 'home') updateStats();
@@ -709,6 +828,12 @@ function updateStats() {
   const pct = stats.total > 0 ? Math.round(stats.correct / stats.total * 100) : 0;
   document.getElementById('stat-score').textContent = pct + '%';
   // Per-mode accuracy
+  const cEl = document.getElementById('acc-convo');
+  if (cEl) {
+    const c = stats.modes && stats.modes['convo'];
+    cEl.textContent = c && c.total ? c.total + ' conversation' + (c.total === 1 ? '' : 's') + ' completed' : 'Not attempted yet';
+    cEl.classList.toggle('has-data', !!(c && c.total));
+  }
   const modes = ['word-translate','sentence-translate','sentence-build','verb-conjugate','verb-gap'];
   modes.forEach(mode => {
     const el = document.getElementById('acc-' + mode);
@@ -757,17 +882,16 @@ async function saveVocab() {
   if (!it || !en) return;
   const cat = document.getElementById('fi-cat').value;
   const ex = document.getElementById('fi-ex').value.trim();
-  const id = Date.now();
-  vocab.push({ id, it, en, cat, ex });
-  saveLocal(); updateStats();
-  await appendToSheet([it, en, cat, ex, 'vocab']);
-  closeModals(); renderVocab();
+  closeModals();
+  await addEntry({ id: Date.now(), it, en, cat, ex }, false);
+  renderVocab();
 }
 
-function deleteVocab(id) {
+async function deleteVocab(id) {
   const w = vocab.find(v => v.id === id);
   vocab = vocab.filter(v => v.id !== id);
   saveLocal(); renderVocab(); updateStats();
+  if (w && !w.unsynced && !(await sheetCall('delete', { match: w.it }))) sheetWarn('Deleted');
 }
 
 // ── VERBS ────────────────────────────────────────────────────────────────────
@@ -815,16 +939,16 @@ async function saveVerb() {
   const en = document.getElementById('fv-en').value.trim();
   if (!it || !en) return;
   const type = document.getElementById('fv-type').value;
-  const id = Date.now();
-  verbs.push({ id, it, en, type });
-  saveLocal(); updateStats();
-  await appendToSheet([it, en, '', '', type]);
-  closeModals(); renderVerbs();
+  closeModals();
+  await addEntry({ id: Date.now(), it, en, type }, true);
+  renderVerbs();
 }
 
-function deleteVerb(id) {
+async function deleteVerb(id) {
+  const w = verbs.find(v => v.id === id);
   verbs = verbs.filter(v => v.id !== id);
   saveLocal(); renderVerbs(); updateStats();
+  if (w && !w.unsynced && !(await sheetCall('delete', { match: w.it }))) sheetWarn('Deleted');
 }
 
 function editVocab(id) {
@@ -845,10 +969,12 @@ async function saveEditVocab() {
   if (!it || !en) return;
   const cat = document.getElementById('ev-cat').value;
   const ex = document.getElementById('ev-ex').value.trim();
+  const old = vocab.find(v => v.id === id);
   vocab = vocab.map(v => v.id === id ? { ...v, it, en, cat, ex } : v);
   saveLocal();
   closeModals();
   renderVocab();
+  if (old && !old.unsynced && !(await sheetCall('update', { match: old.it, row: [it, en, cat, ex, 'vocab'] }))) sheetWarn('Edit saved');
 }
 
 function editVerb(id) {
@@ -867,10 +993,12 @@ async function saveEditVerb() {
   const en = document.getElementById('evv-en').value.trim();
   if (!it || !en) return;
   const type = document.getElementById('evv-type').value;
+  const old = verbs.find(v => v.id === id);
   verbs = verbs.map(v => v.id === id ? { ...v, it, en, type } : v);
   saveLocal();
   closeModals();
   renderVerbs();
+  if (old && !old.unsynced && !(await sheetCall('update', { match: old.it, row: [it, en, '', '', type] }))) sheetWarn('Edit saved');
 }
 
 function closeModals() {
@@ -1472,7 +1600,7 @@ function endQuiz() {
 
 // ── CLAUDE API ───────────────────────────────────────────────────────────────
 async function callClaude(userPrompt) {
-  const res = await fetch('https://italiano-proxy.cybzm87kyj.workers.dev', {
+  const res = await fetch('https://ciao-bella.pkt5yzdpz5.workers.dev', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -1538,6 +1666,355 @@ function stopMic() {
 document.querySelectorAll('.modal-backdrop').forEach(el => {
   el.addEventListener('click', e => { if (e.target === el) closeModals(); });
 });
+
+
+// ── CONVERSAZIONE ────────────────────────────────────────────────────────────
+const CONVO_RECENT_KEY = 'italiano-convo-recent';
+let convo = null;
+let convoRec = null;
+
+function convoEsc(t) { return String(t || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function convoParseJSON(text) {
+  const t = String(text).replace(/```json|```/g, '');
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  return JSON.parse(a >= 0 && b > a ? t.slice(a, b + 1) : t);
+}
+
+async function callClaudeChat(system, messages, maxTokens = 1000) {
+  const res = await fetch('https://ciao-bella.pkt5yzdpz5.workers.dev', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: maxTokens, system, messages })
+  });
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch(e) { throw new Error('Bad response: ' + text.substring(0, 200)); }
+  if (data.error) throw new Error(JSON.stringify(data.error));
+  if (!data.content || !data.content[0]) throw new Error('No content in response');
+  return data.content[0].text;
+}
+
+// Speech output — picks an Italian voice, normal or slow
+function convoVoice() {
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices().filter(v => (v.lang || '').toLowerCase().startsWith('it')) : [];
+  return vs.find(v => v.localService) || vs[0] || null;
+}
+function convoSay(text, slow) {
+  if (!window.speechSynthesis || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'it-IT';
+  const v = convoVoice(); if (v) u.voice = v;
+  u.rate = slow ? 0.65 : 0.95;
+  speechSynthesis.speak(u);
+}
+function convoUnlockSpeech() {
+  // Speaking inside a tap lets later replies play automatically on iPhone
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch(e) {}
+}
+
+function convoStopAll() {
+  convoStopRec();
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch(e) {}
+}
+
+function openConvo() {
+  showScreen('convo');
+  convo = null;
+  document.getElementById('convo-setup').style.display = '';
+  document.getElementById('convo-main').style.display = 'none';
+  document.getElementById('convo-summary').style.display = 'none';
+  document.getElementById('convo-end').style.display = 'none';
+}
+
+function convoSetNote(html) { document.getElementById('convo-note').innerHTML = html; }
+function convoBusy(on, label) {
+  convo.busy = on;
+  document.getElementById('convo-mic').disabled = on;
+  document.getElementById('convo-mic').style.opacity = on ? 0.5 : 1;
+  if (on) convoSetNote((label || '') + ' <span class="loading-dots"><span></span><span></span><span></span></span>');
+}
+
+async function startConvo() {
+  convoUnlockSpeech();
+  const theme = document.getElementById('convo-theme').value.trim();
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem(CONVO_RECENT_KEY) || '[]'); } catch(e) {}
+  const appOpens = Math.random() < 0.5;
+
+  convo = { scenario: null, system: '', messages: [], turns: [], busy: false, finalText: '', interim: '', done: false };
+  document.getElementById('convo-setup').style.display = 'none';
+  document.getElementById('convo-main').style.display = '';
+  document.getElementById('convo-brief').innerHTML = '';
+  document.getElementById('convo-chat').innerHTML = '';
+  convoResetInput();
+  convoBusy(true, 'Preparing a situation');
+
+  const prompt = `Create a realistic everyday role-play situation set in Italy for an adult intermediate learner of Italian who already knows all the main tenses. It should need real back-and-forth (asking, explaining, negotiating, persuading, complaining, arranging something), not just ordering a coffee.
+${theme ? 'Theme requested by the learner: ' + theme + '.' : 'Choose any theme.'}
+${recent.length ? 'Avoid repeating these recent situations: ' + recent.join('; ') + '.' : ''}
+${appOpens ? 'The partner speaks first: write their opening line in natural spoken Italian (1–2 sentences).' : 'The learner speaks first, so "first_line" must be "".'}
+Return JSON only:
+{"title_it":"short Italian title","setting_en":"one sentence: where and when","your_role_en":"who the learner is","your_goal_en":"what the learner wants to achieve","partner_name":"Italian first name","partner_role_en":"who the partner is","first_line":"..."}`;
+
+  try {
+    const sc = convoParseJSON(await callClaude(prompt));
+    convo.scenario = sc;
+    recent = [sc.title_it, ...recent].slice(0, 10);
+    localStorage.setItem(CONVO_RECENT_KEY, JSON.stringify(recent));
+
+    document.getElementById('convo-brief').innerHTML = `
+      <h3>${convoEsc(sc.title_it)}</h3>
+      <div>${convoEsc(sc.setting_en)}</div>
+      <div style="margin-top:6px"><strong>You:</strong> ${convoEsc(sc.your_role_en)}</div>
+      <div><strong>Your goal:</strong> ${convoEsc(sc.your_goal_en)}</div>
+      <div><strong>${convoEsc(sc.partner_name)}:</strong> ${convoEsc(sc.partner_role_en)}</div>`;
+
+    convo.system = `You are role-playing a spoken conversation in Italian with Phoebe, an intermediate learner who knows all the main tenses.
+Situation: ${sc.setting_en}
+You play ${sc.partner_name}: ${sc.partner_role_en}.
+Phoebe plays: ${sc.your_role_en}. Her goal: ${sc.your_goal_en}.
+
+Each user message is a speech-recognition transcript of what Phoebe just said in Italian. It has unreliable punctuation and capitalisation and may contain small mishearings.
+
+Reply with JSON only — no markdown, no extra text:
+{"corrections":[{"wrong":"words copied exactly from her transcript","right":"corrected Italian","why":"short reason in English"}],"reply":"your next line in Italian","done":false}
+
+Corrections: flag only genuine errors — verb forms and tenses, agreement, articles, prepositions, wrong or non-Italian words, phrasing an Italian would not use. Be lenient: accept valid alternatives. Ignore punctuation, capitalisation, missing accents and anything that is plausibly a speech-recognition artefact. If she uses an English word, give the Italian in "right". "wrong" must be copied exactly from the transcript so it can be highlighted. Use an empty array when there are no errors.
+Reply: stay in character, respond to what she meant, natural spoken Italian at normal but clear pace, 1–3 sentences, usually ending in a way that invites her to answer. Never correct her inside the reply. Set "done" to true only when the situation reaches a natural end.`;
+
+    document.getElementById('convo-end').style.display = '';
+    convoBusy(false);
+    if (appOpens && sc.first_line) {
+      convo.messages.push({ role: 'user', content: '[Start of conversation — ' + sc.partner_name + ' speaks first.]' });
+      convo.messages.push({ role: 'assistant', content: JSON.stringify({ corrections: [], reply: sc.first_line, done: false }) });
+      convo.turns.push({ who: 'them', text: sc.first_line });
+      convoAddThem(sc.first_line);
+      convoSetNote('Listen, then tap 🎤 to answer.');
+    } else {
+      convoSetNote('<strong>Tocca a te</strong> — you start. Tap 🎤 and speak.');
+    }
+  } catch(e) {
+    convoBusy(false);
+    convoSetNote('Could not create a situation: ' + convoEsc(e.message) + ' <br><button class="audio-btn" style="margin-top:8px" onclick="openConvo()">Try again</button>');
+  }
+}
+
+function convoAddThem(text) {
+  const chat = document.getElementById('convo-chat');
+  const i = chat.children.length;
+  const div = document.createElement('div');
+  div.className = 'bubble bubble-them';
+  div.innerHTML = `
+    <div class="bubble-who">🔊 ${convoEsc(convo.scenario.partner_name)}</div>
+    <div class="audio-row">
+      <button class="audio-btn" onclick="convoSay(this.closest('.bubble').dataset.text, false)">▶︎ Ascolta di nuovo</button>
+      <button class="audio-btn" onclick="convoSay(this.closest('.bubble').dataset.text, true)">🐢 Più lento</button>
+      <button class="audio-btn" onclick="this.closest('.bubble').querySelector('.them-text').classList.toggle('shown')">👁 Testo</button>
+    </div>
+    <div class="them-text">${convoEsc(text)}</div>`;
+  div.dataset.text = text;
+  chat.appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  convoSay(text, false);
+}
+
+function convoMarkup(transcript, corrections) {
+  // Highlight each "wrong" span in the transcript, with the correction beside it
+  let html = convoEsc(transcript);
+  const unmatched = [];
+  (corrections || []).forEach(c => {
+    const w = convoEsc(c.wrong || '');
+    if (!w) { unmatched.push(c); return; }
+    const idx = html.toLowerCase().indexOf(w.toLowerCase());
+    if (idx === -1) { unmatched.push(c); return; }
+    html = html.slice(0, idx) + `<del>${html.slice(idx, idx + w.length)}</del> <ins>${convoEsc(c.right)}</ins>` + html.slice(idx + w.length);
+  });
+  return html;
+}
+
+function convoAddMe(transcript, corrections) {
+  const chat = document.getElementById('convo-chat');
+  const div = document.createElement('div');
+  div.className = 'bubble bubble-me';
+  const list = (corrections || []).map(c =>
+    `<div><del>${convoEsc(c.wrong)}</del> → <ins>${convoEsc(c.right)}</ins>${c.why ? ' — ' + convoEsc(c.why) : ''}</div>`).join('');
+  div.innerHTML = `<div class="bubble-who">Tu</div>
+    <div>${convoMarkup(transcript, corrections)}</div>
+    ${list ? `<div class="corr-list">${list}</div>` : '<div class="perfetto">✓ Perfetto</div>'}`;
+  chat.appendChild(div);
+}
+
+// Speech input — continuous, you tap to stop
+function convoResetInput() {
+  if (!convo) return;
+  convo.finalText = ''; convo.interim = '';
+  const live = document.getElementById('convo-live');
+  live.classList.remove('on'); live.innerHTML = '';
+  document.getElementById('convo-mic').style.display = '';
+  document.getElementById('convo-mic').innerHTML = '🎤 Parla';
+  document.getElementById('convo-mic').classList.remove('listening');
+  document.getElementById('convo-send').style.display = 'none';
+  document.getElementById('convo-retry').style.display = 'none';
+}
+
+function convoRenderLive() {
+  const live = document.getElementById('convo-live');
+  live.classList.add('on');
+  live.innerHTML = convoEsc(convo.finalText) + (convo.interim ? ' <span class="interim">' + convoEsc(convo.interim) + '</span>' : '') || '<span class="interim">Ti ascolto…</span>';
+}
+
+function convoToggleMic() {
+  if (!convo || convo.busy) return;
+  if (convoRec) { convoStopRec(); convoAfterStop(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Speech recognition is not available in this browser — try Safari.'); return; }
+  try { speechSynthesis.cancel(); } catch(e) {}
+  convo.finalText = ''; convo.interim = '';
+  const rec = new SR();
+  rec.lang = 'it-IT';
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.onresult = e => {
+    let fin = '', interim = '';
+    for (let i = 0; i < e.results.length; i++) {
+      if (e.results[i].isFinal) fin += e.results[i][0].transcript + ' ';
+      else interim += e.results[i][0].transcript;
+    }
+    convo.finalText = fin.trim(); convo.interim = interim.trim();
+    convoRenderLive();
+  };
+  rec.onerror = ev => { if (ev.error === 'not-allowed') alert('Microphone access was blocked — allow it in Settings › Safari › Microphone.'); };
+  rec.onend = () => { if (convoRec === rec) { convoRec = null; convoAfterStop(); } };
+  convoRec = rec;
+  rec.start();
+  convoRenderLive();
+  const mic = document.getElementById('convo-mic');
+  mic.classList.add('listening'); mic.innerHTML = '⏹ Fine';
+  document.getElementById('convo-send').style.display = 'none';
+  document.getElementById('convo-retry').style.display = 'none';
+}
+
+function convoStopRec() {
+  if (convoRec) { const r = convoRec; convoRec = null; try { r.stop(); } catch(e) {} }
+}
+
+function convoAfterStop() {
+  if (!convo) return;
+  const text = (convo.finalText + ' ' + convo.interim).trim();
+  convo.finalText = text; convo.interim = '';
+  const mic = document.getElementById('convo-mic');
+  mic.classList.remove('listening');
+  if (!text) { convoResetInput(); convoSetNote("Didn't catch that — tap 🎤 and try again."); return; }
+  convoRenderLive();
+  mic.style.display = 'none';
+  document.getElementById('convo-send').style.display = '';
+  document.getElementById('convo-retry').style.display = '';
+}
+
+function convoRetry() { convoResetInput(); convoToggleMic(); }
+
+async function convoSend() {
+  if (!convo || convo.busy) return;
+  const text = convo.finalText.trim();
+  if (!text) return;
+  convoResetInput();
+  convo.messages.push({ role: 'user', content: text });
+  convoBusy(true, convo.scenario.partner_name + ' is thinking');
+  try {
+    const raw = await callClaudeChat(convo.system, convo.messages, 800);
+    const r = convoParseJSON(raw);
+    convo.messages.push({ role: 'assistant', content: JSON.stringify(r) });
+    convo.turns.push({ who: 'me', text, corrections: r.corrections || [] });
+    convoAddMe(text, r.corrections || []);
+    convoBusy(false);
+    if (r.reply) { convo.turns.push({ who: 'them', text: r.reply }); convoAddThem(r.reply); }
+    if (r.done) { convo.done = true; convoSetNote('The situation has reached its end — tap <strong>Termina</strong> for your summary, or keep talking.'); }
+    else convoSetNote('');
+  } catch(e) {
+    convo.messages.pop();
+    convoBusy(false);
+    convo.finalText = text;
+    convoRenderLive();
+    document.getElementById('convo-mic').style.display = 'none';
+    document.getElementById('convo-send').style.display = '';
+    document.getElementById('convo-retry').style.display = '';
+    convoSetNote('Something went wrong (' + convoEsc(e.message.substring(0, 120)) + '). Tap Invia to try again.');
+  }
+}
+
+async function endConvo() {
+  if (!convo) return;
+  convoStopAll();
+  const mine = convo.turns.filter(t => t.who === 'me');
+  if (!mine.length) { openConvo(); return; }
+  document.getElementById('convo-end').style.display = 'none';
+  document.getElementById('convo-main').style.display = 'none';
+  const box = document.getElementById('convo-summary');
+  box.style.display = '';
+  box.innerHTML = '<div class="convo-note">Preparing your summary <span class="loading-dots"><span></span><span></span><span></span></span></div>';
+
+  const transcript = convo.turns.map(t => t.who === 'me'
+    ? 'Phoebe: ' + t.text + (t.corrections.length ? '  [corrections: ' + t.corrections.map(c => c.wrong + ' → ' + c.right).join('; ') + ']' : '')
+    : convo.scenario.partner_name + ': ' + t.text).join('\n');
+
+  const prompt = `Here is a role-play conversation in Italian (situation: ${convo.scenario.title_it}). Phoebe's lines are speech-recognition transcripts; corrections already given are in brackets.
+
+${transcript}
+
+Return JSON only:
+{"summary_en":"2–3 sentences on how she did, honest and specific","patterns":[{"issue":"recurring or important error type, in English","example":"wrong → right"}],"vocab":[{"it":"Italian word or expression (with article for nouns)","en":"English meaning","ex":"short Italian example sentence"}]}
+"patterns": at most 4, most important first; empty array if there were no real errors.
+"vocab": 3–8 useful words or expressions from ${convo.scenario.partner_name}'s lines or from the corrections that an intermediate learner may not know yet — skip very basic words.`;
+
+  let r;
+  try { r = convoParseJSON(await callClaude(prompt)); }
+  catch(e) { box.innerHTML = `<div class="convo-sum">Couldn't build the summary (${convoEsc(e.message.substring(0,120))}).</div><button class="btn btn-ghost" style="width:100%" onclick="endConvo()">Try again</button>`; return; }
+
+  // conversation stats
+  const sc = stats.modes['convo'] || { total: 0, correct: 0 };
+  sc.total += 1; stats.modes['convo'] = sc;
+  localStorage.setItem('italiano-stats', JSON.stringify(stats));
+
+  const known = new Set(vocab.map(v => (v.it || '').toLowerCase().trim()));
+  const fresh = (r.vocab || []).filter(v => v.it && !known.has(v.it.toLowerCase().trim()));
+  convo.summaryVocab = fresh;
+  const totalCorr = mine.reduce((n, t) => n + t.corrections.length, 0);
+
+  box.innerHTML = `
+    <div class="convo-sum">
+      <h3>${convoEsc(convo.scenario.title_it)}</h3>
+      <div>${mine.length} turn${mine.length === 1 ? '' : 's'} spoken · ${totalCorr} correction${totalCorr === 1 ? '' : 's'}</div>
+      <div style="margin-top:8px">${convoEsc(r.summary_en)}</div>
+      ${(r.patterns || []).length ? '<h3>Da ricordare</h3>' + r.patterns.map(p => `<div style="margin-bottom:6px"><strong>${convoEsc(p.issue)}</strong><br><span style="font-size:13px">${convoEsc(p.example)}</span></div>`).join('') : ''}
+      ${fresh.length ? '<h3>New vocabulary</h3><div id="convo-vocab-list">' + fresh.map((v, i) => `
+        <label class="vocab-pick"><input type="checkbox" checked data-i="${i}">
+          <div><span class="vp-it">${convoEsc(v.it)}</span> — ${convoEsc(v.en)}${v.ex ? `<div class="vp-ex">${convoEsc(v.ex)}</div>` : ''}</div></label>`).join('') + '</div>'
+        : ''}
+    </div>
+    ${fresh.length ? '<button class="btn btn-primary" id="convo-add-vocab" style="width:100%;margin-bottom:10px" onclick="convoAddVocab()">Add selected to my vocab</button>' : ''}
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="openConvo()">Nuova situazione</button>
+      <button class="btn btn-ghost" onclick="showScreen('home')">Home</button>
+    </div>`;
+}
+
+async function convoAddVocab() {
+  const btn = document.getElementById('convo-add-vocab');
+  const picks = [...document.querySelectorAll('#convo-vocab-list input:checked')].map(el => convo.summaryVocab[+el.dataset.i]);
+  if (!picks.length) return;
+  btn.disabled = true; btn.textContent = 'Adding…';
+  const known = new Set(vocab.map(v => (v.it || '').toLowerCase().trim()));
+  let n = 0;
+  for (const v of picks) {
+    if (known.has(v.it.toLowerCase().trim())) continue;
+    await addEntry({ id: Date.now() + n, it: v.it, en: v.en, cat: 'Conversazione', ex: v.ex || '' }, false);
+    n++;
+  }
+  btn.textContent = `✓ Added ${n} word${n === 1 ? '' : 's'}`;
+  btn.classList.add('green');
+}
 
 
 // ── FIRST RUN SETUP ──────────────────────────────────────────────────────────
